@@ -1,0 +1,581 @@
+{
+  "kind": "P",
+  "decls": [
+    {
+      "kind": "DVar",
+      "type": "int",
+      "name": "a",
+      "dims": [
+        {
+          "kind": "NUM",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "kind": "DFunc",
+      "type": "void",
+      "name": "swap",
+      "params": [
+        {
+          "kind": "Param",
+          "type": "int",
+          "name": "arr",
+          "dims": [
+            null
+          ]
+        },
+        {
+          "kind": "Param",
+          "type": "int",
+          "name": "i",
+          "dims": []
+        },
+        {
+          "kind": "Param",
+          "type": "int",
+          "name": "j",
+          "dims": []
+        }
+      ],
+      "body": {
+        "kind": "B",
+        "items": [
+          {
+            "kind": "DVar",
+            "type": "int",
+            "name": "temp",
+            "dims": []
+          },
+          {
+            "kind": "SExpr",
+            "expr": {
+              "kind": "AOP",
+              "op": "=",
+              "left": {
+                "kind": "ID",
+                "name": "temp"
+              },
+              "right": {
+                "kind": "ArrayAccess",
+                "base": {
+                  "kind": "ID",
+                  "name": "arr"
+                },
+                "index": {
+                  "kind": "ID",
+                  "name": "i"
+                }
+              }
+            }
+          },
+          {
+            "kind": "SExpr",
+            "expr": {
+              "kind": "AOP",
+              "op": "=",
+              "left": {
+                "kind": "ArrayAccess",
+                "base": {
+                  "kind": "ID",
+                  "name": "arr"
+                },
+                "index": {
+                  "kind": "ID",
+                  "name": "i"
+                }
+              },
+              "right": {
+                "kind": "ArrayAccess",
+                "base": {
+                  "kind": "ID",
+                  "name": "arr"
+                },
+                "index": {
+                  "kind": "ID",
+                  "name": "j"
+                }
+              }
+            }
+          },
+          {
+            "kind": "SExpr",
+            "expr": {
+              "kind": "AOP",
+              "op": "=",
+              "left": {
+                "kind": "ArrayAccess",
+                "base": {
+                  "kind": "ID",
+                  "name": "arr"
+                },
+                "index": {
+                  "kind": "ID",
+                  "name": "j"
+                }
+              },
+              "right": {
+                "kind": "ID",
+                "name": "temp"
+              }
+            }
+          }
+        ],
+        "top_level": false
+      }
+    },
+    {
+      "kind": "DFunc",
+      "type": "int",
+      "name": "partition",
+      "params": [
+        {
+          "kind": "Param",
+          "type": "int",
+          "name": "arr",
+          "dims": [
+            null
+          ]
+        },
+        {
+          "kind": "Param",
+          "type": "int",
+          "name": "low",
+          "dims": []
+        },
+        {
+          "kind": "Param",
+          "type": "int",
+          "name": "high",
+          "dims": []
+        }
+      ],
+      "body": {
+        "kind": "B",
+        "items": [
+          {
+            "kind": "DVar",
+            "type": "int",
+            "name": "pivot",
+            "dims": []
+          },
+          {
+            "kind": "DVar",
+            "type": "int",
+            "name": "i",
+            "dims": []
+          },
+          {
+            "kind": "DVar",
+            "type": "int",
+            "name": "j",
+            "dims": []
+          },
+          {
+            "kind": "SExpr",
+            "expr": {
+              "kind": "AOP",
+              "op": "=",
+              "left": {
+                "kind": "ID",
+                "name": "pivot"
+              },
+              "right": {
+                "kind": "ArrayAccess",
+                "base": {
+                  "kind": "ID",
+                  "name": "arr"
+                },
+                "index": {
+                  "kind": "ID",
+                  "name": "high"
+                }
+              }
+            }
+          },
+          {
+            "kind": "SExpr",
+            "expr": {
+              "kind": "AOP",
+              "op": "=",
+              "left": {
+                "kind": "ID",
+                "name": "i"
+              },
+              "right": {
+                "kind": "AOP",
+                "op": "-",
+                "left": {
+                  "kind": "ID",
+                  "name": "low"
+                },
+                "right": {
+                  "kind": "NUM",
+                  "value": 1
+                }
+              }
+            }
+          },
+          {
+            "kind": "SExpr",
+            "expr": {
+              "kind": "AOP",
+              "op": "=",
+              "left": {
+                "kind": "ID",
+                "name": "j"
+              },
+              "right": {
+                "kind": "AOP",
+                "op": "-",
+                "left": {
+                  "kind": "ID",
+                  "name": "low"
+                },
+                "right": {
+                  "kind": "NUM",
+                  "value": 1
+                }
+              }
+            }
+          },
+          {
+            "kind": "WHILE",
+            "cond": {
+              "kind": "ROP",
+              "op": "<",
+              "left": {
+                "kind": "AOP",
+                "op": "=",
+                "left": {
+                  "kind": "ID",
+                  "name": "j"
+                },
+                "right": {
+                  "kind": "AOP",
+                  "op": "+",
+                  "left": {
+                    "kind": "ID",
+                    "name": "j"
+                  },
+                  "right": {
+                    "kind": "NUM",
+                    "value": 1
+                  }
+                }
+              },
+              "right": {
+                "kind": "ID",
+                "name": "high"
+              }
+            },
+            "body": {
+              "kind": "B",
+              "items": [
+                {
+                  "kind": "IF",
+                  "cond": {
+                    "kind": "ROP",
+                    "op": "<",
+                    "left": {
+                      "kind": "ArrayAccess",
+                      "base": {
+                        "kind": "ID",
+                        "name": "arr"
+                      },
+                      "index": {
+                        "kind": "ID",
+                        "name": "j"
+                      }
+                    },
+                    "right": {
+                      "kind": "ID",
+                      "name": "pivot"
+                    }
+                  },
+                  "then": {
+                    "kind": "B",
+                    "items": [
+                      {
+                        "kind": "SExpr",
+                        "expr": {
+                          "kind": "AOP",
+                          "op": "=",
+                          "left": {
+                            "kind": "ID",
+                            "name": "i"
+                          },
+                          "right": {
+                            "kind": "AOP",
+                            "op": "+",
+                            "left": {
+                              "kind": "ID",
+                              "name": "i"
+                            },
+                            "right": {
+                              "kind": "NUM",
+                              "value": 1
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "kind": "SExpr",
+                        "expr": {
+                          "kind": "Call",
+                          "name": "swap",
+                          "args": [
+                            {
+                              "kind": "ArrayName",
+                              "base": {
+                                "kind": "ID",
+                                "name": "arr"
+                              }
+                            },
+                            {
+                              "kind": "ID",
+                              "name": "i"
+                            },
+                            {
+                              "kind": "ID",
+                              "name": "j"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "top_level": false
+                  },
+                  "else": null
+                }
+              ],
+              "top_level": false
+            }
+          },
+          {
+            "kind": "SExpr",
+            "expr": {
+              "kind": "Call",
+              "name": "swap",
+              "args": [
+                {
+                  "kind": "ArrayName",
+                  "base": {
+                    "kind": "ID",
+                    "name": "arr"
+                  }
+                },
+                {
+                  "kind": "AOP",
+                  "op": "+",
+                  "left": {
+                    "kind": "ID",
+                    "name": "i"
+                  },
+                  "right": {
+                    "kind": "NUM",
+                    "value": 1
+                  }
+                },
+                {
+                  "kind": "ID",
+                  "name": "high"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "RETURN",
+            "value": {
+              "kind": "AOP",
+              "op": "+",
+              "left": {
+                "kind": "ID",
+                "name": "i"
+              },
+              "right": {
+                "kind": "NUM",
+                "value": 1
+              }
+            }
+          }
+        ],
+        "top_level": false
+      }
+    },
+    {
+      "kind": "DFunc",
+      "type": "void",
+      "name": "qsort",
+      "params": [
+        {
+          "kind": "Param",
+          "type": "int",
+          "name": "arr",
+          "dims": [
+            null
+          ]
+        },
+        {
+          "kind": "Param",
+          "type": "int",
+          "name": "low",
+          "dims": []
+        },
+        {
+          "kind": "Param",
+          "type": "int",
+          "name": "high",
+          "dims": []
+        }
+      ],
+      "body": {
+        "kind": "B",
+        "items": [
+          {
+            "kind": "DVar",
+            "type": "int",
+            "name": "p",
+            "dims": []
+          },
+          {
+            "kind": "IF",
+            "cond": {
+              "kind": "ROP",
+              "op": "<",
+              "left": {
+                "kind": "ID",
+                "name": "low"
+              },
+              "right": {
+                "kind": "ID",
+                "name": "high"
+              }
+            },
+            "then": {
+              "kind": "B",
+              "items": [
+                {
+                  "kind": "SExpr",
+                  "expr": {
+                    "kind": "AOP",
+                    "op": "=",
+                    "left": {
+                      "kind": "ID",
+                      "name": "p"
+                    },
+                    "right": {
+                      "kind": "Call",
+                      "name": "partition",
+                      "args": [
+                        {
+                          "kind": "ID",
+                          "name": "arr"
+                        },
+                        {
+                          "kind": "ID",
+                          "name": "low"
+                        },
+                        {
+                          "kind": "ID",
+                          "name": "high"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "SExpr",
+                  "expr": {
+                    "kind": "Call",
+                    "name": "qsort",
+                    "args": [
+                      {
+                        "kind": "ID",
+                        "name": "arr"
+                      },
+                      {
+                        "kind": "ID",
+                        "name": "low"
+                      },
+                      {
+                        "kind": "AOP",
+                        "op": "-",
+                        "left": {
+                          "kind": "ID",
+                          "name": "p"
+                        },
+                        "right": {
+                          "kind": "NUM",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "SExpr",
+                  "expr": {
+                    "kind": "Call",
+                    "name": "qsort",
+                    "args": [
+                      {
+                        "kind": "ID",
+                        "name": "arr"
+                      },
+                      {
+                        "kind": "AOP",
+                        "op": "+",
+                        "left": {
+                          "kind": "ID",
+                          "name": "p"
+                        },
+                        "right": {
+                          "kind": "NUM",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "kind": "ID",
+                        "name": "high"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "top_level": false
+            },
+            "else": null
+          }
+        ],
+        "top_level": false
+      }
+    }
+  ],
+  "stmts": [
+    {
+      "kind": "SExpr",
+      "expr": {
+        "kind": "Call",
+        "name": "qsort",
+        "args": [
+          {
+            "kind": "ArrayName",
+            "base": {
+              "kind": "ID",
+              "name": "a"
+            }
+          },
+          {
+            "kind": "NUM",
+            "value": 0
+          },
+          {
+            "kind": "NUM",
+            "value": 9
+          }
+        ]
+      }
+    }
+  ]
+}

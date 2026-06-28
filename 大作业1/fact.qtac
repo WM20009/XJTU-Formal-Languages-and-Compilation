@@ -1,0 +1,15 @@
+fact@code=[
+LABEL L0;
+T1=2;
+IF n<T1 THEN L1 ELSE L2;
+LABEL L1;
+RETURN a;
+GOTO L3;
+LABEL L2;
+T2=n-1;
+T3=n*a;
+n=T2;
+a=T3;
+GOTO L0;
+LABEL L3
+]

@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>语义分析完整流程示例</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --ink: #172033;
+      --muted: #657083;
+      --line: #d8dee9;
+      --panel: #ffffff;
+      --accent: #0b7189;
+      --accent-2: #8a4f00;
+      --ok: #206a3b;
+      --warn: #995c00;
+      --code: #101827;
+      --soft: #e8f4f7;
+      --soft-2: #fff3df;
+      --shadow: 0 12px 32px rgba(23, 32, 51, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.58;
+    }
+
+    header {
+      padding: 28px 32px 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef6f8 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 46px);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 980px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 22px;
+      padding: 22px;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+
+    nav {
+      position: sticky;
+      top: 16px;
+      align-self: start;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    nav button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    nav button.active {
+      background: var(--soft);
+      color: #074d5f;
+      font-weight: 700;
+    }
+
+    main {
+      min-width: 0;
+    }
+
+    section {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    section.active { display: block; }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 25px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .band {
+      background: #f9fbfd;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .note {
+      background: var(--soft-2);
+      border: 1px solid #f0cf9a;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #553800;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(110px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .flow .node {
+      min-height: 92px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      align-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow .node:not(:last-child)::after {
+      content: ">";
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-weight: 800;
+      z-index: 1;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #074d5f;
+      font-size: 13px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      background: var(--code);
+      color: #eef4ff;
+      border-radius: 8px;
+      overflow: auto;
+      font-size: 14px;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    code {
+      font-family: Consolas, "Cascadia Mono", monospace;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #edf3f6;
+      color: #213044;
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tabs button {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 8px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .tabs button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+      color: var(--muted);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+      vertical-align: -2px;
+      margin-right: 5px;
+    }
+
+    .s-decl { background: #e8f4f7; }
+    .s-expr { background: #eef7e8; }
+    .s-ctrl { background: #fff3df; }
+    .s-call { background: #f0edff; }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step {
+      border-left: 4px solid var(--accent);
+      background: #fbfdff;
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .step strong { color: #074d5f; }
+
+    .svg-wrap {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      overflow: auto;
+    }
+
+    svg text {
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      fill: var(--ink);
+    }
+
+    @media (max-width: 920px) {
+      .app { grid-template-columns: 1fr; padding: 14px; }
+      nav { position: static; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow .node:not(:last-child)::after {
+        content: "v";
+        right: 50%;
+        top: auto;
+        bottom: -15px;
+        transform: translateX(50%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>语义分析完整流程示例</h1>
+    <div class="subtitle">
+      一个稍复杂但可控的程序，串起 XJTU 第九、十章的声明处理、符号表、表达式翻译、数组引用、函数调用、布尔表达式、if/while/goto/return 和三地址代码。
+    </div>
+  </header>
+
+  <div class="app">
+    <nav aria-label="章节导航">
+      <button class="active" data-target="overview">总览</button>
+      <button data-target="source">示例程序</button>
+      <button data-target="symbols">符号表填写</button>
+      <button data-target="expressions">表达式与赋值</button>
+      <button data-target="arrays">数组引用</button>
+      <button data-target="control">控制流翻译</button>
+      <button data-target="calls">函数调用与返回</button>
+      <button data-target="annotated-tree">带注释分析树</button>
+      <button data-target="final-code">完整三地址代码</button>
+      <button data-target="checklist">考试书写模板</button>
+    </nav>
+
+    <main>
+      <section id="overview" class="active">
+        <h2>一条主线</h2>
+        <div class="flow">
+          <div class="node"><strong>声明</strong><br><span class="pill">D</span>确定名字和类型</div>
+          <div class="node"><strong>符号表</strong><br><span class="pill">bind</span><span class="pill">lookup</span></div>
+          <div class="node"><strong>表达式</strong><br><span class="pill">place</span><span class="pill">code</span></div>
+          <div class="node"><strong>控制流</strong><br><span class="pill">tc</span><span class="pill">fc</span><span class="pill">LABEL</span></div>
+          <div class="node"><strong>三地址代码</strong><br>函数 code 属性</div>
+        </div>
+        <div class="note">
+          读这套 PPT 时可以固定一个心法：声明负责给符号表填信息；表达式负责产生 <code>place</code> 和 <code>code</code>；语句负责把代码片段接起来；控制流用标号把真假出口、循环入口和后继出口接起来。
+        </div>
+
+        <h3>本例覆盖点</h3>
+        <table>
+          <tr><th>内容</th><th>例子里出现的位置</th><th>你要观察什么</th></tr>
+          <tr><td>简单变量声明</td><td><code>int i;</code>、<code>int t;</code></td><td><code>bind(name, INT)</code>，更新 <code>width</code> 和 <code>offset</code></td></tr>
+          <tr><td>数组声明</td><td><code>int a[5,20];</code></td><td>登记 <code>ARRAY</code>、<code>etype</code>、<code>dims</code>、<code>dim[i]</code>、<code>base</code></td></tr>
+          <tr><td>函数声明</td><td><code>int inc(...)</code>、<code>int main()</code></td><td>函数项在外层表，函数自己的表由 <code>mytab</code> 指向，函数表有 <code>outer</code></td></tr>
+          <tr><td>数组右值</td><td><code>a[i,j]</code></td><td>生成 <code>t = a[offset]</code></td></tr>
+          <tr><td>数组左值</td><td><code>a[i,j] = ...</code></td><td>生成 <code>a[offset] = value</code></td></tr>
+          <tr><td>布尔和控制流</td><td><code>while</code>、<code>if-else</code>、<code>goto next</code></td><td><code>tc/fc</code> 最后由外层语句补成 <code>LABEL</code></td></tr>
+          <tr><td>函数调用</td><td><code>inc(a[i,j], 1)</code></td><td>实参代码、<code>PAR</code>、<code>CALL</code>、返回值临时变量</td></tr>
+        </table>
+      </section>
+
+      <section id="source">
+        <h2>示例程序</h2>
+        <div class="grid-2">
+          <div>
+            <pre><code>int g;
+int a[5,20];
+
+int inc(int x; int step;) {
+    int r;
+    r = x + step;
+    return r;
+}
+
+int main() {
+    int i;
+    int j;
+    int t;
+
+    i = 0;
+    j = 1;
+    while (i < 5 && j < 20) {
+        t = inc(a[i,j], 1);
+        if (t > 10 || g) {
+            a[i,j] = t * 2;
+            goto next;
+        } else {
+            a[i,j] = t;
+        }
+        next: i = i + 1;
+    }
+    return t;
+}</code></pre>
+          </div>
+          <div class="band">
+            <h3>为什么选这个例子</h3>
+            <p>它故意把课程里常见的东西放到一起：全局变量、二维数组、两个函数、局部变量、函数调用、数组读写、短路布尔表达式、if-else、while、goto 标号和 return。</p>
+            <p>为了贴近 PPT，下面假设 <code>INT</code> 宽度为 4，数组下界默认 0，二维数组行主序存储。</p>
+            <div class="legend">
+              <span><span class="swatch s-decl"></span>声明和符号表</span>
+              <span><span class="swatch s-expr"></span>表达式</span>
+              <span><span class="swatch s-ctrl"></span>控制流</span>
+              <span><span class="swatch s-call"></span>函数调用</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="symbols">
+        <h2>符号表填写</h2>
+        <p>普通 <code>bind/lookup</code> 默认作用于 <code>symtab</code> 栈顶。进入函数时 <code>push(newtab())</code>，函数结束时 <code>pop()</code>，再把函数名登记到外层表。</p>
+
+        <div class="tabs" data-tabs="symtabs">
+          <button class="active" data-panel="global">全局表</button>
+          <button data-panel="inc">inc@table</button>
+          <button data-panel="main">main@table</button>
+          <button data-panel="stack">symtab 栈变化</button>
+        </div>
+
+        <div class="tab-panel active" data-tabs="symtabs" id="global">
+          <table>
+            <tr><th>表头字段</th><th>值</th><th>解释</th></tr>
+            <tr><td>outer</td><td>NULL</td><td>全局表没有外层</td></tr>
+            <tr><td>width</td><td>416</td><td><code>g</code> 4 + <code>a</code> 400 + <code>inc</code> 4 + <code>main</code> 8，此处只示意 PPT 风格偏移</td></tr>
+            <tr><td>argc / arglist</td><td>0 / NIL</td><td>全局不是普通函数调用环境</td></tr>
+            <tr><td>code</td><td><code>main</code> 调用或全局语句代码</td><td>本例主要代码在函数表里</td></tr>
+          </table>
+          <h3>登记项</h3>
+          <table>
+            <tr><th>name</th><th>type</th><th>关键字段</th></tr>
+            <tr><td>g</td><td>INT</td><td>offset=4</td></tr>
+            <tr><td>a</td><td>ARRAY</td><td>base=404, etype=INT, dims=2, dim[0]=5, dim[1]=20</td></tr>
+            <tr><td>inc</td><td>FUNC</td><td>offset=408, rtype=INT, mytab=inc@table</td></tr>
+            <tr><td>main</td><td>FUNC</td><td>offset=416, rtype=INT, mytab=main@table</td></tr>
+          </table>
+        </div>
+
+        <div class="tab-panel" data-tabs="symtabs" id="inc">
+          <table>
+            <tr><th>表头字段</th><th>值</th><th>解释</th></tr>
+            <tr><td>outer</td><td>@table</td><td>外层是全局符号表</td></tr>
+            <tr><td>width</td><td>12</td><td>x、step、r 各 4 字节</td></tr>
+            <tr><td>argc</td><td>2</td><td>两个形参</td></tr>
+            <tr><td>arglist</td><td>(x step)</td><td>形参顺序表</td></tr>
+            <tr><td>rtype</td><td>INT</td><td>返回类型</td></tr>
+          </table>
+          <h3>登记项</h3>
+          <table>
+            <tr><th>name</th><th>type</th><th>关键字段</th></tr>
+            <tr><td>x</td><td>INT</td><td>offset=4</td></tr>
+            <tr><td>step</td><td>INT</td><td>offset=8</td></tr>
+            <tr><td>r</td><td>INT</td><td>offset=12</td></tr>
+          </table>
+        </div>
+
+        <div class="tab-panel" data-tabs="symtabs" id="main">
+          <table>
+            <tr><th>表头字段</th><th>值</th><th>解释</th></tr>
+            <tr><td>outer</td><td>@table</td><td>外层是全局符号表</td></tr>
+            <tr><td>width</td><td>12</td><td>i、j、t 各 4 字节</td></tr>
+            <tr><td>argc / arglist</td><td>0 / NIL</td><td>main 无形参</td></tr>
+            <tr><td>rtype</td><td>INT</td><td>返回类型</td></tr>
+          </table>
+          <h3>登记项</h3>
+          <table>
+            <tr><th>name</th><th>type</th><th>关键字段</th></tr>
+            <tr><td>i</td><td>INT</td><td>offset=4</td></tr>
+            <tr><td>j</td><td>INT</td><td>offset=8</td></tr>
+            <tr><td>t</td><td>INT</td><td>offset=12</td></tr>
+            <tr><td>next</td><td>LAB</td><td>place=L9, def=YES。由 <code>goto next</code> 和 <code>next:</code> 共同确定</td></tr>
+          </table>
+        </div>
+
+        <div class="tab-panel" data-tabs="symtabs" id="stack">
+          <div class="steps">
+            <div class="step"><strong>全局开始：</strong><code>symtab=[@table]</code>，声明 <code>g</code> 和 <code>a</code> 都登记到全局表。</div>
+            <div class="step"><strong>进入 inc 形参：</strong><code>push(newtab())</code>，此时 <code>symtab=[@table, inc@table]</code>，<code>x</code>、<code>step</code>、<code>r</code> 登记到 <code>inc@table</code>。</div>
+            <div class="step"><strong>结束 inc：</strong><code>tab=pop()</code>，回到全局表，执行 <code>bind(inc,FUNC)</code>，并令 <code>inc.mytab=inc@table</code>。</div>
+            <div class="step"><strong>进入 main：</strong><code>push(newtab())</code>，<code>i</code>、<code>j</code>、<code>t</code> 和标号 <code>next</code> 都在 <code>main@table</code>。</div>
+            <div class="step"><strong>结束 main：</strong><code>pop()</code> 后把 <code>main</code> 登记到全局表，<code>main.mytab=main@table</code>。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="expressions">
+        <h2>表达式与赋值如何翻译</h2>
+        <div class="grid-2">
+          <div class="band">
+            <h3>表达式属性</h3>
+            <p><code>E.code</code> 是计算这个表达式需要执行的代码。<code>E.place</code> 是执行完 <code>E.code</code> 后，结果所在的位置。</p>
+            <pre><code>E -> i:
+    t = newvar()
+    E.place = t
+    E.code = [t = getv(i)]
+
+E -> d:
+    x = getn(d)
+    lookup(x) must exist
+    E.place = x
+    E.code = []
+
+E -> E1 op E2:
+    E.place = newvar()
+    E.code = E1.code ++ E2.code ++
+             [E.place = E1.place op E2.place]</code></pre>
+          </div>
+          <div class="band">
+            <h3>例：<code>r = x + step</code></h3>
+            <pre><code>x:
+  E.place = x
+  E.code = []
+
+step:
+  E.place = step
+  E.code = []
+
+x + step:
+  E.place = t1
+  E.code = [t1 = x + step]
+
+r = x + step:
+  S.code = [t1 = x + step; r = t1]</code></pre>
+          </div>
+        </div>
+        <h3>例：<code>a[i,j] = t * 2</code> 右侧表达式</h3>
+        <pre><code>2:
+  t10 = 2
+
+t * 2:
+  t11 = t * t10
+
+赋值右边 E.place = t11
+后续左值数组引用会生成 a[offset] = t11</code></pre>
+      </section>
+
+      <section id="arrays">
+        <h2>数组引用：右值和左值</h2>
+        <div class="note">本例数组是 <code>int a[5,20]</code>。行主序，二维偏移元素编号为 <code>i * 20 + j</code>，字节偏移为 <code>(i * 20 + j) * 4</code>。</div>
+        <div class="grid-2">
+          <div class="band">
+            <h3>右值：<code>a[i,j]</code></h3>
+            <p>右值要把数组元素的值读出来，所以最后一定有 <code>t = a[offset]</code>。</p>
+            <pre><code>t2 = i * 20
+t3 = t2 + j
+t4 = t3 * 4
+t5 = a[t4]
+
+E.place = t5</code></pre>
+          </div>
+          <div class="band">
+            <h3>左值：<code>a[i,j] = t</code></h3>
+            <p>左值只需要位置，不需要先读值，所以最后是写入 <code>a[offset] = value</code>。</p>
+            <pre><code>t12 = i * 20
+t13 = t12 + j
+t14 = t13 * 4
+a[t14] = t</code></pre>
+          </div>
+        </div>
+
+        <h3>视觉化：二维数组线性偏移</h3>
+        <div class="svg-wrap">
+          <svg width="820" height="250" viewBox="0 0 820 250" role="img" aria-label="二维数组按行主序计算偏移">
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L8,3 z" fill="#0b7189"></path>
+              </marker>
+            </defs>
+            <rect x="20" y="30" width="110" height="60" fill="#e8f4f7" stroke="#9dbbc4"></rect>
+            <text x="75" y="57" text-anchor="middle" font-size="16">i</text>
+            <text x="75" y="78" text-anchor="middle" font-size="14">第几行</text>
+            <line x1="130" y1="60" x2="220" y2="60" stroke="#0b7189" stroke-width="2" marker-end="url(#arrow)"></line>
+            <rect x="220" y="30" width="150" height="60" fill="#fff3df" stroke="#d8b777"></rect>
+            <text x="295" y="57" text-anchor="middle" font-size="16">i * 20</text>
+            <text x="295" y="78" text-anchor="middle" font-size="14">跳过 i 行</text>
+            <line x1="370" y1="60" x2="460" y2="60" stroke="#0b7189" stroke-width="2" marker-end="url(#arrow)"></line>
+            <rect x="460" y="30" width="150" height="60" fill="#eef7e8" stroke="#a8c7a1"></rect>
+            <text x="535" y="57" text-anchor="middle" font-size="16">i * 20 + j</text>
+            <text x="535" y="78" text-anchor="middle" font-size="14">第几个元素</text>
+            <line x1="610" y1="60" x2="700" y2="60" stroke="#0b7189" stroke-width="2" marker-end="url(#arrow)"></line>
+            <rect x="700" y="30" width="100" height="60" fill="#f0edff" stroke="#b7ace2"></rect>
+            <text x="750" y="57" text-anchor="middle" font-size="16">* 4</text>
+            <text x="750" y="78" text-anchor="middle" font-size="14">字节偏移</text>
+            <text x="24" y="145" font-size="16">a[0,0] a[0,1] ... a[0,19] | a[1,0] ... | ...</text>
+            <rect x="20" y="170" width="38" height="32" fill="#fff" stroke="#9dbbc4"></rect>
+            <rect x="58" y="170" width="38" height="32" fill="#fff" stroke="#9dbbc4"></rect>
+            <rect x="96" y="170" width="38" height="32" fill="#fff" stroke="#9dbbc4"></rect>
+            <text x="154" y="191" font-size="18">...</text>
+            <rect x="200" y="170" width="38" height="32" fill="#fff3df" stroke="#d8b777"></rect>
+            <rect x="238" y="170" width="38" height="32" fill="#fff3df" stroke="#d8b777"></rect>
+            <text x="298" y="191" font-size="18">...</text>
+            <rect x="350" y="170" width="38" height="32" fill="#eef7e8" stroke="#a8c7a1"></rect>
+            <text x="369" y="191" text-anchor="middle" font-size="13">a[i,j]</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="control">
+        <h2>控制流：布尔、if、while、goto</h2>
+        <h3>while 条件：<code>i &lt; 5 &amp;&amp; j &lt; 20</code></h3>
+        <div class="grid-2">
+          <div class="band">
+            <pre><code>B1: i < 5
+  t6 = 5
+  IF i < t6 THEN L2 ELSE L3
+  B1.tc = (L2)
+  B1.fc = (L3)
+
+B2: j < 20
+  t7 = 20
+  IF j < t7 THEN L4 ELSE L5
+  B2.tc = (L4)
+  B2.fc = (L5)</code></pre>
+          </div>
+          <div class="band">
+            <pre><code>B1 && B2:
+  B.tc = B2.tc = (L4)
+  B.fc = append(B1.fc, B2.fc) = (L3 L5)
+  B.code =
+    B1.code
+    LABEL L2
+    B2.code</code></pre>
+          </div>
+        </div>
+
+        <h3>完整 while 骨架</h3>
+        <pre><code>LABEL L1                    // 循环判断入口
+t6 = 5
+IF i < t6 THEN L2 ELSE L3
+LABEL L2
+t7 = 20
+IF j < t7 THEN L4 ELSE L5
+
+LABEL L4                    // 条件真，进入循环体
+... body code ...
+GOTO L1
+
+LABEL L3                    // 条件假，循环出口
+LABEL L5</code></pre>
+
+        <h3>if-else 条件：<code>t &gt; 10 || g</code></h3>
+        <pre><code>B1: t > 10
+  t8 = 10
+  IF t > t8 THEN L6 ELSE L7
+
+B2: g
+  IF g != 0 THEN L8 ELSE L10
+
+B1 || B2:
+  B.tc = (L6 L8)
+  B.fc = (L10)
+  B.code = B1.code ++ LABEL L7 ++ B2.code
+
+if-else:
+  B.code
+  LABEL L6
+  LABEL L8
+  then-code
+  GOTO L11
+  LABEL L10
+  else-code
+  LABEL L11</code></pre>
+
+        <h3>goto 和标号 <code>next</code></h3>
+        <div class="note">
+          源程序里的 <code>next</code> 是标号名；中间代码里的 <code>L9</code> 是内部标号。符号表登记项保存 <code>next.place=L9</code>，<code>next.def=YES</code>。
+        </div>
+        <pre><code>goto next:
+  if lookup(next) == UNBOUND:
+      bind(next, LAB)
+      next.place = L9
+      next.def = NO
+  gen[GOTO L9]
+
+next: i = i + 1:
+  if next exists and def == NO:
+      next.def = YES
+  else if next not exists:
+      bind(next, LAB), next.place = L9, next.def = YES
+  gen[LABEL L9] ++ code(i = i + 1)</code></pre>
+      </section>
+
+      <section id="calls">
+        <h2>函数调用与返回</h2>
+        <h3>函数 <code>inc</code> 本身</h3>
+        <pre><code>int inc(int x; int step;) {
+    int r;
+    r = x + step;
+    return r;
+}
+
+inc@code:
+  t1 = x + step
+  r = t1
+  RETURN r</code></pre>
+
+        <h3>调用：<code>t = inc(a[i,j], 1)</code></h3>
+        <div class="steps">
+          <div class="step"><strong>先算第 1 个实参：</strong><code>a[i,j]</code> 是数组右值，生成偏移和读取代码，结果在 <code>t5</code>。</div>
+          <div class="step"><strong>再算第 2 个实参：</strong><code>1</code> 生成 <code>t15=1</code>。</div>
+          <div class="step"><strong>传参：</strong>PPT 中常用倒序 <code>PAR</code>，所以先 <code>PAR t15</code>，再 <code>PAR t5</code>。</div>
+          <div class="step"><strong>调用：</strong><code>t16 = CALL inc, 2</code>，返回值放在 <code>t16</code>。</div>
+          <div class="step"><strong>赋值：</strong><code>t = t16</code>。</div>
+        </div>
+        <pre><code>t2 = i * 20
+t3 = t2 + j
+t4 = t3 * 4
+t5 = a[t4]
+t15 = 1
+PAR t15
+PAR t5
+t16 = CALL inc, 2
+t = t16</code></pre>
+      </section>
+
+      <section id="annotated-tree">
+        <h2>完整带注释分析树</h2>
+        <div class="note">
+          这棵树按“主树 + 关键子树”的方式写。真实完整语法树会非常宽，这里把每个重要节点的属性直接标在节点旁边：<code>place</code>、<code>code</code>、<code>tc/fc</code>、符号表副作用都会出现。
+        </div>
+
+        <h3>1. 顶层声明列表</h3>
+        <pre><code>P
+└── DList
+    ├── D1: int g;
+    │   D1.place = (g)
+    │   side effect: bind(g, INT), g.offset = 4
+    │
+    ├── D2: int a[5,20];
+    │   D2.place = (a)
+    │   I.val = (5 20)
+    │   side effect:
+    │     bind(a, ARRAY)
+    │     a.etype = INT
+    │     a.dims = 2
+    │     a.dim[0] = 5
+    │     a.dim[1] = 20
+    │     a.base = 404
+    │
+    ├── D3: int inc(int x; int step;) { ... }
+    │   D3.place = (inc)
+    │   inc@table.arglist = (x step)
+    │   inc@table.code = [t1=x+step; r=t1; RETURN r]
+    │
+    └── D4: int main() { ... }
+        D4.place = (main)
+        main@table.arglist = NIL
+        main@table.code = main@code</code></pre>
+
+        <h3>2. 数组声明子树 <code>int a[5,20]</code></h3>
+        <pre><code>D2
+├── T
+│   └── int
+│       T.type = INT
+├── d
+│   └── a
+│       getn(d) = a
+├── [
+├── I
+│   I.val = (5 20)
+│   ├── I
+│   │   I.val = (5)
+│   │   ├── I
+│   │   │   I.val = NIL
+│   │   │   └── ε
+│   │   ├── 5
+│   │   └── ,
+│   ├── 20
+│   └── ,
+└── ]
+
+D2.place = (a)
+side effect:
+  bind(a, ARRAY)
+  lookup(a, dims:, 2)
+  lookup(a, dim:0, 5)
+  lookup(a, dim:1, 20)
+  lookup(a, etype:, INT)
+  update[width, 400, add]
+  lookup(a, base:, 404)</code></pre>
+
+        <h3>3. 函数 <code>inc</code> 的声明树</h3>
+        <pre><code>D3
+├── T -> int
+│   T.type = INT
+├── d -> inc
+│   getn(d) = inc
+├── AList
+│   AList.place = (x step)
+│   ├── A1: int x
+│   │   A1.place = (x)
+│   │   bind(x, INT), x.offset = 4
+│   │   argc = 1, arglist = (x)
+│   └── A2: int step
+│       A2.place = (step)
+│       bind(step, INT), step.offset = 8
+│       argc = 2, arglist = (x step)
+├── DList
+│   └── D: int r;
+│       D.place = (r)
+│       bind(r, INT), r.offset = 12
+└── SList
+    ├── S1: r = x + step;
+    │   S1.code = [t1 = x + step; r = t1]
+    └── S2: return r;
+        S2.code = [RETURN r]
+
+D3.place = (inc)
+side effect:
+  bind(inc, FUNC)
+  inc.mytab = inc@table
+  inc@table.outer = @table
+  inc@table.rtype = INT
+  inc@table.code = [t1=x+step; r=t1; RETURN r]</code></pre>
+
+        <h3>4. <code>main</code> 的主树</h3>
+        <pre><code>D4
+├── T -> int
+│   T.type = INT
+├── d -> main
+├── AList
+│   AList.place = NIL
+│   argc = 0
+│   arglist = NIL
+├── DList
+│   DList.place = (i j t)
+│   ├── D: int i;  bind(i, INT), i.offset = 4
+│   ├── D: int j;  bind(j, INT), j.offset = 8
+│   └── D: int t;  bind(t, INT), t.offset = 12
+└── SList
+    ├── S1: i = 0;
+    │   S1.code = [t0 = 0; i = t0]
+    ├── S2: j = 1;
+    │   S2.code = [t1 = 1; j = t1]
+    ├── S3: while (i < 5 && j < 20) { ... }
+    │   S3.code = while-code
+    └── S4: return t;
+        S4.code = [RETURN t]</code></pre>
+
+        <h3>5. while 条件子树 <code>i &lt; 5 &amp;&amp; j &lt; 20</code></h3>
+        <pre><code>B0 -> B1 && B2
+├── B1: i < 5
+│   ├── E1: i
+│   │   E1.place = i
+│   │   E1.code = []
+│   └── E2: 5
+│       E2.place = t6
+│       E2.code = [t6 = 5]
+│
+│   B1.tc = (L2)
+│   B1.fc = (L3)
+│   B1.code = [t6 = 5; IF i < t6 THEN L2 ELSE L3]
+│
+└── B2: j < 20
+    ├── E1: j
+    │   E1.place = j
+    │   E1.code = []
+    └── E2: 20
+        E2.place = t7
+        E2.code = [t7 = 20]
+
+    B2.tc = (L4)
+    B2.fc = (L5)
+    B2.code = [t7 = 20; IF j < t7 THEN L4 ELSE L5]
+
+B0.tc = B2.tc = (L4)
+B0.fc = append(B1.fc, B2.fc) = (L3 L5)
+B0.code =
+[
+  t6 = 5;
+  IF i < t6 THEN L2 ELSE L3;
+  LABEL L2;
+  t7 = 20;
+  IF j < t7 THEN L4 ELSE L5
+]</code></pre>
+
+        <h3>6. 循环体语句列表</h3>
+        <pre><code>SBody -> { SList }
+└── SList
+    ├── S5: t = inc(a[i,j], 1);
+    │   S5.code =
+    │   [
+    │     t2 = i * 20;
+    │     t3 = t2 + j;
+    │     t4 = t3 * 4;
+    │     t5 = a[t4];
+    │     t15 = 1;
+    │     PAR t15;
+    │     PAR t5;
+    │     t16 = CALL inc, 2;
+    │     t = t16
+    │   ]
+    │
+    ├── S6: if (t > 10 || g) { ... } else { ... }
+    │   S6.code = if-code
+    │
+    └── S7: next: i = i + 1;
+        S7.code = [LABEL L9; t20 = 1; t21 = i + t20; i = t21]</code></pre>
+
+        <h3>7. 函数调用子树 <code>t = inc(a[i,j], 1)</code></h3>
+        <pre><code>S5
+├── d -> t
+├── =
+└── Ecall: inc(a[i,j], 1)
+    Ecall.place = t16
+    Ecall.code =
+    [
+      t2 = i * 20;
+      t3 = t2 + j;
+      t4 = t3 * 4;
+      t5 = a[t4];
+      t15 = 1;
+      PAR t15;
+      PAR t5;
+      t16 = CALL inc, 2
+    ]
+
+Ecall
+├── d -> inc
+├── ArgList
+│   ArgList.place = (t5 t15)
+│   ├── E_arg1: a[i,j]
+│   │   E_arg1.place = t5
+│   │   E_arg1.code = [t2=i*20; t3=t2+j; t4=t3*4; t5=a[t4]]
+│   └── E_arg2: 1
+│       E_arg2.place = t15
+│       E_arg2.code = [t15 = 1]
+
+S5.code = Ecall.code ++ [t = t16]</code></pre>
+
+        <h3>8. if 条件子树 <code>t &gt; 10 || g</code></h3>
+        <pre><code>B0 -> B1 || B2
+├── B1: t > 10
+│   B1.tc = (L6)
+│   B1.fc = (L7)
+│   B1.code = [t8 = 10; IF t > t8 THEN L6 ELSE L7]
+│
+└── B2: g
+    B2.tc = (L8)
+    B2.fc = (L10)
+    B2.code = [IF g != 0 THEN L8 ELSE L10]
+
+B0.tc = append(B1.tc, B2.tc) = (L6 L8)
+B0.fc = B2.fc = (L10)
+B0.code =
+[
+  t8 = 10;
+  IF t > t8 THEN L6 ELSE L7;
+  LABEL L7;
+  IF g != 0 THEN L8 ELSE L10
+]</code></pre>
+
+        <h3>9. if-else 分支树</h3>
+        <pre><code>S6 -> if (B0) SThen else SElse
+
+SThen
+├── S: a[i,j] = t * 2;
+│   E(t * 2).place = t11
+│   E(t * 2).code = [t10 = 2; t11 = t * t10]
+│   left-value offset code = [t12 = i * 20; t13 = t12 + j; t14 = t13 * 4]
+│   S.code = [t10=2; t11=t*t10; t12=i*20; t13=t12+j; t14=t13*4; a[t14]=t11]
+│
+└── S: goto next;
+    S.code = [GOTO L9]
+    side effect:
+      bind(next, LAB) if needed
+      next.place = L9
+      next.def = NO if referenced before definition
+
+SThen.code =
+[
+  t10 = 2;
+  t11 = t * t10;
+  t12 = i * 20;
+  t13 = t12 + j;
+  t14 = t13 * 4;
+  a[t14] = t11;
+  GOTO L9
+]
+
+SElse
+└── S: a[i,j] = t;
+    SElse.code =
+    [
+      t17 = i * 20;
+      t18 = t17 + j;
+      t19 = t18 * 4;
+      a[t19] = t
+    ]
+
+S6.code =
+[
+  B0.code;
+  LABEL L6;
+  LABEL L8;
+  SThen.code;
+  GOTO L11;
+  LABEL L10;
+  SElse.code;
+  LABEL L11
+]</code></pre>
+
+        <h3>10. 标号语句 <code>next: i = i + 1</code></h3>
+        <pre><code>S7 -> d : S
+├── d -> next
+│   getn(d) = next
+│   lookup(next, place:) = L9
+│   lookup(next, def:, YES)
+└── S: i = i + 1
+    E0: i + 1
+    ├── E1: i
+    │   E1.place = i
+    │   E1.code = []
+    └── E2: 1
+        E2.place = t20
+        E2.code = [t20 = 1]
+
+    E0.place = t21
+    E0.code = [t20 = 1; t21 = i + t20]
+    S.code = [t20 = 1; t21 = i + t20; i = t21]
+
+S7.code =
+[
+  LABEL L9;
+  t20 = 1;
+  t21 = i + t20;
+  i = t21
+]</code></pre>
+
+        <h3>11. main 根节点最终注释</h3>
+        <pre><code>D4.place = (main)
+D4.tab = main@table
+main@table.code =
+[
+  t0 = 0;
+  i = t0;
+  t1 = 1;
+  j = t1;
+
+  LABEL L1;
+  t6 = 5;
+  IF i < t6 THEN L2 ELSE L3;
+  LABEL L2;
+  t7 = 20;
+  IF j < t7 THEN L4 ELSE L5;
+
+  LABEL L4;
+  t2 = i * 20;
+  t3 = t2 + j;
+  t4 = t3 * 4;
+  t5 = a[t4];
+  t15 = 1;
+  PAR t15;
+  PAR t5;
+  t16 = CALL inc, 2;
+  t = t16;
+
+  t8 = 10;
+  IF t > t8 THEN L6 ELSE L7;
+  LABEL L7;
+  IF g != 0 THEN L8 ELSE L10;
+
+  LABEL L6;
+  LABEL L8;
+  t10 = 2;
+  t11 = t * t10;
+  t12 = i * 20;
+  t13 = t12 + j;
+  t14 = t13 * 4;
+  a[t14] = t11;
+  GOTO L9;
+  GOTO L11;
+
+  LABEL L10;
+  t17 = i * 20;
+  t18 = t17 + j;
+  t19 = t18 * 4;
+  a[t19] = t;
+
+  LABEL L11;
+  LABEL L9;
+  t20 = 1;
+  t21 = i + t20;
+  i = t21;
+  GOTO L1;
+
+  LABEL L3;
+  LABEL L5;
+  RETURN t
+]</code></pre>
+      </section>
+
+      <section id="final-code">
+        <h2>完整三地址代码</h2>
+        <div class="tabs" data-tabs="code">
+          <button class="active" data-panel="inc-code">inc@code</button>
+          <button data-panel="main-code">main@code</button>
+          <button data-panel="remarks">阅读提示</button>
+        </div>
+        <div class="tab-panel active" data-tabs="code" id="inc-code">
+          <pre><code>inc@code:
+  t1 = x + step
+  r = t1
+  RETURN r</code></pre>
+        </div>
+        <div class="tab-panel" data-tabs="code" id="main-code">
+          <pre><code>main@code:
+  t0 = 0
+  i = t0
+  t1 = 1
+  j = t1
+
+  LABEL L1
+  t6 = 5
+  IF i < t6 THEN L2 ELSE L3
+  LABEL L2
+  t7 = 20
+  IF j < t7 THEN L4 ELSE L5
+
+  LABEL L4
+  t2 = i * 20
+  t3 = t2 + j
+  t4 = t3 * 4
+  t5 = a[t4]
+  t15 = 1
+  PAR t15
+  PAR t5
+  t16 = CALL inc, 2
+  t = t16
+
+  t8 = 10
+  IF t > t8 THEN L6 ELSE L7
+  LABEL L7
+  IF g != 0 THEN L8 ELSE L10
+
+  LABEL L6
+  LABEL L8
+  t10 = 2
+  t11 = t * t10
+  t12 = i * 20
+  t13 = t12 + j
+  t14 = t13 * 4
+  a[t14] = t11
+  GOTO L9
+  GOTO L11
+
+  LABEL L10
+  t17 = i * 20
+  t18 = t17 + j
+  t19 = t18 * 4
+  a[t19] = t
+
+  LABEL L11
+  LABEL L9
+  t20 = 1
+  t21 = i + t20
+  i = t21
+  GOTO L1
+
+  LABEL L3
+  LABEL L5
+  RETURN t</code></pre>
+        </div>
+        <div class="tab-panel" data-tabs="code" id="remarks">
+          <div class="steps">
+            <div class="step"><strong><code>LABEL L3</code> 和 <code>LABEL L5</code> 连在一起：</strong>这是因为 <code>i&lt;5 &amp;&amp; j&lt;20</code> 有两个假出口，任意一个假都离开 while。</div>
+            <div class="step"><strong><code>LABEL L6</code> 和 <code>LABEL L8</code> 连在一起：</strong>这是因为 <code>t&gt;10 || g</code> 有两个真出口，任意一个真都进入 then 分支。</div>
+            <div class="step"><strong><code>GOTO L9</code> 后还有 <code>GOTO L11</code>：</strong>按模板 then 分支结束会跳到 if 后继 <code>L11</code>；但 then 内部已经 <code>goto next</code>，所以这条 <code>GOTO L11</code> 实际不可达。优化阶段可以删。</div>
+            <div class="step"><strong>临时变量编号不唯一：</strong>考试或作业里只要依赖关系正确，<code>t</code> 和 <code>L</code> 的编号可以不同。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="checklist">
+        <h2>考试书写模板</h2>
+        <div class="grid-2">
+          <div class="band">
+            <h3>声明题</h3>
+            <pre><code>1. 写出符号表层次：
+   global -> f@table -> inner@table
+
+2. 对每个声明写登记项：
+   简单变量：name,type,offset
+   数组：name,ARRAY,base,etype,dims,dim[i]
+   函数：name,FUNC,offset,mytab
+
+3. 对函数表写表头：
+   outer,width,argc,arglist,rtype,code</code></pre>
+          </div>
+          <div class="band">
+            <h3>翻译题</h3>
+            <pre><code>1. 表达式：
+   求 E.code 和 E.place
+
+2. 布尔表达式：
+   求 B.code, B.tc, B.fc
+
+3. 控制语句：
+   把 B.tc/B.fc 接成 LABEL
+
+4. 数组：
+   先算 offset，再区分读/写
+
+5. 函数调用：
+   merge_code(args), PAR, CALL</code></pre>
+          </div>
+        </div>
+
+        <h3>最容易错的点</h3>
+        <table>
+          <tr><th>易错点</th><th>正确理解</th></tr>
+          <tr><td><code>E.place</code></td><td>不是具体值，而是运行时执行完 <code>E.code</code> 后保存结果的位置</td></tr>
+          <tr><td>右值数组引用</td><td>最后有 <code>t = a[offset]</code></td></tr>
+          <tr><td>左值数组引用</td><td>最后是 <code>a[offset] = value</code>，不先读</td></tr>
+          <tr><td><code>tc/fc</code></td><td>只是真假出口列表，外层语句负责放 <code>LABEL</code></td></tr>
+          <tr><td><code>lookup</code> vs <code>lookup1</code></td><td><code>lookup</code> 默认当前表；<code>lookup1(tab,...)</code> 指定表</td></tr>
+          <tr><td>函数 <code>mytab</code> 和表 <code>outer</code></td><td><code>mytab</code> 从函数登记项指向自己的表；<code>outer</code> 从自己的表指向外层表</td></tr>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const navButtons = document.querySelectorAll('nav button');
+    const sections = document.querySelectorAll('main section');
+
+    navButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.target;
+        navButtons.forEach((b) => b.classList.toggle('active', b === button));
+        sections.forEach((section) => section.classList.toggle('active', section.id === target));
+      });
+    });
+
+    document.querySelectorAll('.tabs').forEach((tabList) => {
+      const group = tabList.dataset.tabs;
+      const buttons = tabList.querySelectorAll('button');
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const panelId = button.dataset.panel;
+          buttons.forEach((b) => b.classList.toggle('active', b === button));
+          document.querySelectorAll(`.tab-panel[data-tabs="${group}"]`).forEach((panel) => {
+            panel.classList.toggle('active', panel.id === panelId);
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+[
+  {
+    "scope": "global",
+    "name": "a",
+    "kind": "array",
+    "type": "int",
+    "bytes": 80
+  },
+  {
+    "scope": "global",
+    "name": "swap",
+    "kind": "function",
+    "type": "void",
+    "params": [
+      "arr",
+      "i",
+      "j"
+    ]
+  },
+  {
+    "scope": "swap",
+    "name": "arr",
+    "kind": "param",
+    "type": "int",
+    "array": true
+  },
+  {
+    "scope": "swap",
+    "name": "i",
+    "kind": "param",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "swap",
+    "name": "j",
+    "kind": "param",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "swap",
+    "name": "temp",
+    "kind": "local",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "global",
+    "name": "partition",
+    "kind": "function",
+    "type": "int",
+    "params": [
+      "arr",
+      "low",
+      "high"
+    ]
+  },
+  {
+    "scope": "partition",
+    "name": "arr",
+    "kind": "param",
+    "type": "int",
+    "array": true
+  },
+  {
+    "scope": "partition",
+    "name": "low",
+    "kind": "param",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "partition",
+    "name": "high",
+    "kind": "param",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "partition",
+    "name": "pivot",
+    "kind": "local",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "partition",
+    "name": "i",
+    "kind": "local",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "partition",
+    "name": "j",
+    "kind": "local",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "global",
+    "name": "qsort",
+    "kind": "function",
+    "type": "void",
+    "params": [
+      "arr",
+      "low",
+      "high"
+    ]
+  },
+  {
+    "scope": "qsort",
+    "name": "arr",
+    "kind": "param",
+    "type": "int",
+    "array": true
+  },
+  {
+    "scope": "qsort",
+    "name": "low",
+    "kind": "param",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "qsort",
+    "name": "high",
+    "kind": "param",
+    "type": "int",
+    "array": false
+  },
+  {
+    "scope": "qsort",
+    "name": "p",
+    "kind": "local",
+    "type": "int",
+    "array": false
+  }
+]

@@ -1,0 +1,29 @@
+=== uname -a ===
+Linux taishan 5.15.0-164-generic #174-Ubuntu SMP Fri Nov 14 20:32:57 UTC 2025 aarch64 aarch64 aarch64 GNU/Linux
+
+=== arch ===
+aarch64
+
+=== tools ===
+/usr/bin/python3
+Python 3.10.12
+/usr/bin/as
+GNU assembler (GNU Binutils for Ubuntu) 2.38
+/usr/bin/ld
+GNU ld (GNU Binutils for Ubuntu) 2.38
+
+=== regenerate ===
+regenerate_exit:0
+
+=== assemble opt ===
+assemble_exit:0
+
+=== link ===
+link_exit:0
+
+=== run ===
+exit_code:0
+
+=== file ===
+qsort:   ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, not stripped
+qsort.o: ELF 64-bit LSB relocatable, ARM aarch64, version 1 (SYSV), not stripped
